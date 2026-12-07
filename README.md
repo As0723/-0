@@ -1,1 +1,1 @@
-# -0
+pkg:maven/com.alipay.sdk/alipay-sdk-java@4.40.1107.ALL
