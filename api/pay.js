@@ -24,7 +24,7 @@ module.exports = async function handler(req, res) {
           'Content-Type': 'application/json',
           Accept: 'application/json'
         },
-        body: '{}',
+        body: JSON.stringify({ p_nonce: Date.now() }),
         cache: 'no-store'
       }
     );
