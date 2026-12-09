@@ -15,7 +15,7 @@ module.exports = async function handler(req, res) {
 
   try {
     const response = await fetch(
-      supabaseUrl.replace(/\\/$/, '') + '/rest/v1/rpc/allocate_pay_link',
+      supabaseUrl.replace(/\/+$/, '') + '/rest/v1/rpc/allocate_pay_link',
       {
         method: 'POST',
         headers: {
