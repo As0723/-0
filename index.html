@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10172a">
+  <meta name="description" content="SKR 支付中心，使用支付宝安全完成付款。">
+  <title>SKR · 支付宝收银台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/mobile.css">
+</head>
+<body>
+  <div class="glow glow-a"></div><div class="glow glow-b"></div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="SKR 支付中心"><span class="brand-mark">S</span><span>skr<span class="brand-dot">.</span></span></a>
+    <div class="secure"><span class="secure-dot"></span> SECURE CHECKOUT <span class="secure-lock">⌑</span></div>
+  </header>
+
+  <main class="checkout-shell">
+    <section class="intro">
+      <div class="eyebrow"><span>SKR / PAYMENT CENTER</span><span class="eyebrow-line"></span><span>01 — CHECKOUT</span></div>
+      <h1>每一笔心意，<br><em>都值得认真对待。</em></h1>
+      <p>输入本次付款金额，通过支付宝完成支付。订单由服务器创建，支付结果以支付宝官方查询为准。</p>
+      <div class="intro-tags"><span>RSA2 安全验签</span><span>支付宝当面付</span><span>实时订单核验</span></div>
+      <div class="orbit-art" aria-hidden="true"><div class="orbit-ring ring-1"></div><div class="orbit-ring ring-2"></div><div class="orbit-ring ring-3"></div><div class="orbit-center"><span>SKR</span><small>PAYMENT / TRUST</small></div><i class="orbit-dot dot-1"></i><i class="orbit-dot dot-2"></i><i class="orbit-dot dot-3"></i></div>
+      <div class="intro-foot"><span>PAYMENT EXPERIENCE / 2026</span><span>DESIGNED FOR CLARITY ✳</span></div>
+    </section>
+
+    <section class="payment-card" aria-label="支付宝付款">
+      <div class="card-heading"><div><div class="card-kicker">CUSTOM PAYMENT</div><h2>填写付款信息</h2></div><div class="alipay-mark"><span>支</span><b>支付宝</b></div></div>
+      <form id="payment-form">
+        <label class="field-label" for="amount">付款金额 <small>人民币 CNY</small></label>
+        <div class="amount-field"><span class="currency">¥</span><input id="amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="10" required aria-describedby="amount-help"></div>
+        <div class="amount-presets" aria-label="快捷金额">
+          <button type="button" data-amount="10">¥10</button><button type="button" data-amount="20">¥20</button><button type="button" data-amount="50">¥50</button><button type="button" data-amount="100">¥100</button>
+        </div>
+        <p class="field-help" id="amount-help">可输入 ¥0.01 至 ¥100,000.00，最多两位小数。</p>
+        <label class="field-label note-label" for="note">付款备注 <small>选填</small></label>
+        <input class="note-input" id="note" name="note" maxlength="40" placeholder="例如：订单编号、服务名称">
+        <button class="pay-button" id="pay-button" type="submit"><span class="button-text">生成支付宝付款码</span><span class="button-arrow">↗</span></button>
+        <div class="form-error" id="form-error" role="alert" hidden></div>
+      </form>
+
+      <section class="qr-panel" id="qr-panel" hidden aria-live="polite">
+        <div class="qr-topline"><span class="qr-live"><i></i> 等待付款</span><span id="countdown">15:00</span></div>
+        <h3>请使用支付宝扫码</h3>
+        <p class="qr-amount" id="qr-amount">¥0.00</p>
+        <div class="qr-frame"><div id="qrcode"></div></div>
+        <p class="qr-instruction">打开支付宝扫一扫，完成付款后本页面将自动确认。</p>
+        <a class="open-alipay" id="open-alipay" href="#" target="_blank" rel="noopener">在当前设备打开付款链接 ↗</a>
+        <div class="order-line"><span>商户订单号</span><code id="order-no"></code><button type="button" id="copy-order" aria-label="复制订单号">复制</button></div>
+        <button class="cancel-link" type="button" id="new-payment">重新创建付款单</button>
+      </section>
+
+      <section class="success-panel" id="success-panel" hidden aria-live="polite">
+        <div class="success-icon">✓</div><div class="success-kicker">PAYMENT CONFIRMED</div><h3>付款成功</h3><p>支付宝已确认收到本笔付款。</p><strong id="success-amount">¥0.00</strong><div class="success-order" id="success-order"></div><button type="button" id="done-button">完成</button>
+      </section>
+
+      <div class="card-bottom"><span><i class="shield-icon">◆</i> 支付状态由支付宝服务器核验</span><span>POWERED BY ALIPAY</span></div>
+    </section>
+    <section class="mobile-pay-card" id="mobile-pay">
+      <div class="mobile-pay-heading">
+        <span class="mobile-pay-kicker">MOBILE CHECKOUT</span>
+        <h2>手机网页支付</h2>
+        <p>使用 iPhone 或 Android 手机浏览器，跳转支付宝完成付款。</p>
+      </div>
+      <form id="mobile-pay-form" class="mobile-pay-form">
+        <label class="field-label" for="mobile-amount">付款金额 <small>人民币 CNY</small></label>
+        <div class="mobile-amount-wrap"><span>¥</span><input id="mobile-amount" name="amount" type="number" min="0.01" max="100000" step="0.01" inputmode="decimal" placeholder="输入金额" required></div>
+        <label class="field-label" for="mobile-note">付款备注 <small>选填</small></label>
+        <input id="mobile-note" name="note" type="text" maxlength="80" placeholder="填写订单或付款说明">
+        <button class="mobile-pay-button" id="mobile-pay-button" type="submit">前往支付宝付款 <span>→</span></button>
+        <p class="mobile-pay-hint" id="mobile-pay-hint" role="status">订单由服务器生成，支付结果以支付宝服务器核验为准。</p>
+      </form>
+    </section>
+    <section class="mobile-pay-card" id="vibe-pay">
+      <div class="mobile-pay-heading">
+        <span class="mobile-pay-kicker">VIBE PAY · AI WEB APP</span>
+        <h2>AI 网页应用收款</h2>
+        <p>通过支付宝 Vibe Pay 网页应用收款流程完成订单支付，适用于电脑网页和手机浏览器。</p>
+      </div>
+      <form class="mobile-pay-form" method="POST" action="/api/alipay/vibe">
+        <label class="field-label" for="vibe-amount">付款金额 <small>人民币 CNY</small></label>
+        <div class="mobile-amount-wrap"><span>¥</span><input id="vibe-amount" name="amount" type="number" min="0.01" max="100000" step="0.01" inputmode="decimal" placeholder="输入金额" required></div>
+        <label class="field-label" for="vibe-subject">订单说明 <small>选填</small></label>
+        <input id="vibe-subject" name="subject" type="text" maxlength="80" placeholder="AI 服务或商品说明">
+        <button class="mobile-pay-button" type="submit">使用 Vibe Pay 付款 <span>→</span></button>
+        <p class="mobile-pay-hint">服务端生成签名支付表单；付款结果以支付宝异步通知或服务端查单为准。</p>
+      </form>
+    </section>
+    <section class="mobile-pay-card" id="skillpay">
+      <div class="mobile-pay-heading">
+        <span class="mobile-pay-kicker">SKILL PAY · AGENT COMMERCE</span>
+        <h2>SkillPay 技能商品</h2>
+        <p>SkillPay 用于在 Agent 生态中销售可安装的 Skill 商品，不是普通网页收银台接口。商品上架、协议签署和审核需在支付宝官方创作者中心完成。</p>
+      </div>
+      <div class="skillpay-links">
+        <a href="https://skillpay.alipay.com/creator/products" target="_blank" rel="noopener noreferrer">打开 SkillPay 商品管理中心 ↗</a>
+        <a href="https://skillpay.alipay.com/creator/product-new" target="_blank" rel="noopener noreferrer">前往创建 Skill 商品 ↗</a>
+        <a href="https://skillpay.alipay.com/faq" target="_blank" rel="noopener noreferrer">查看 SkillPay 官方说明 ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>© 2026 SKR PAYMENT CENTER</span><span>请核对金额与付款备注后再完成支付</span><a href="https://open.alipay.com/" target="_blank" rel="noreferrer">支付宝开放平台 ↗</a></footer>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="/app.js"></script>
+  <script src="/mobile-pay.js"></script>
+</body>
+</html>
