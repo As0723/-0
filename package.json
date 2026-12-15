@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check lib/alipay.js && node --check lib/orders.js && node --check lib/pay-routes.js && node --check api/alipay/create.js && node --check api/alipay/notify.js && node --check api/alipay/status.js && node --check api/alipay/wap.js && node --check api/alipay/vibe.js && node --check public/app.js && node --check public/mobile-pay.js && node --check public/pay-result.js",
+    "check": "node --check server.js && node --check lib/alipay.js && node --check lib/orders.js && node --check lib/pay-routes.js && node --check lib/supabase-orders.js && node --check lib/vercel-pay.js && node --check api/pay/create.js && node --check api/pay/notify.js && node --check api/pay/query.js && node --check api/alipay/create.js && node --check api/alipay/notify.js && node --check api/alipay/status.js && node --check api/alipay/wap.js && node --check api/alipay/vibe.js && node --check public/app.js && node --check public/mobile-pay.js && node --check public/pay-result.js",
     "test": "node --test"
   },
   "dependencies": {
