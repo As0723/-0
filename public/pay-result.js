@@ -6,7 +6,7 @@
   const order = document.querySelector('#result-order');
   order.textContent = orderNo ? '订单号：' + orderNo : '未找到订单编号';
 
-  if (!/^SKR\d{13}[A-Z0-9]{6}$/.test(orderNo)) {
+  if (!/^SKR[0-9A-F]{24}$/.test(orderNo)) {
     title.textContent = '无法识别订单';
     message.textContent = '请返回网站重新发起付款。';
     return;
@@ -16,15 +16,19 @@
   const check = async () => {
     attempts += 1;
     try {
-      const response = await fetch('/api/alipay/status?out_trade_no=' + encodeURIComponent(orderNo), { cache: 'no-store' });
+      const response = await fetch('/api/pay/query?out_trade_no=' + encodeURIComponent(orderNo), { cache: 'no-store' });
       const data = await response.json();
-      const state = String(data.tradeStatus || data.trade_status || data.status || '').toUpperCase();
-      if (data.paid === true || state === 'TRADE_SUCCESS' || state === 'TRADE_FINISHED') {
+      if (response.ok && data.paid === true && data.status === 'paid') {
         title.textContent = '付款成功';
         message.textContent = '支付宝已确认交易成功。';
         return;
       }
-      if (data.paid === false && (state === 'WAIT_BUYER_PAY' || state === 'NOTPAY')) {
+      if (response.ok && data.status === 'expired') {
+        title.textContent = '订单已过期';
+        message.textContent = '二维码已超过 15 分钟有效期，请返回收银台重新创建订单。';
+        return;
+      }
+      if (response.ok && data.paid === false && data.status === 'pending') {
         title.textContent = '等待付款';
         message.textContent = '订单尚未支付。若已付款，请稍后刷新核验。';
       } else {

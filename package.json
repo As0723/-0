@@ -7,9 +7,13 @@
   },
   "scripts": {
     "start": "node server.js",
-    "check": "node --check api/alipay/create.js && node --check api/alipay/notify.js && node --check api/alipay/status.js && node --check api/alipay/wap.js && node --check api/alipay/vibe.js && node --check lib/alipay.js && node --check app.js && node --check mobile-pay.js && node --check pay-result.js"
+    "check": "node --check server.js && node --check lib/alipay.js && node --check lib/orders.js && node --check lib/pay-routes.js && node --check api/alipay/create.js && node --check api/alipay/notify.js && node --check api/alipay/status.js && node --check api/alipay/wap.js && node --check api/alipay/vibe.js && node --check public/app.js && node --check public/mobile-pay.js && node --check public/pay-result.js",
+    "test": "node --test"
   },
   "dependencies": {
-    "alipay-sdk": "^4.14.0"
+    "alipay-sdk": "^4.14.0",
+    "better-sqlite3": "^12.2.0",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0"
   }
 }
