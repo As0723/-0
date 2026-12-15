@@ -55,10 +55,10 @@ form.addEventListener('submit', async event => {
   payButton.disabled = true;
   payButton.querySelector('.button-text').textContent = '正在创建安全订单…';
   try {
-    const response = await fetch('/api/alipay/create', {
+    const response = await fetch('/api/pay/create', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ amount, note: noteInput.value.trim() || '自定义付款' })
+      body: JSON.stringify({ total_amount: amount, subject: noteInput.value.trim() || '自定义付款' })
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || '创建订单失败，请稍后重试。');
@@ -76,40 +76,44 @@ function renderQr(order) {
   form.hidden = true;
   qrPanel.hidden = false;
   successPanel.hidden = true;
-  document.querySelector('#qr-amount').textContent = '¥' + formatMoney(order.amount);
-  document.querySelector('#order-no').textContent = order.orderNo;
+  document.querySelector('#qr-amount').textContent = '¥' + formatMoney(order.total_amount);
+  document.querySelector('#order-no').textContent = order.out_trade_no;
   const openLink = document.querySelector('#open-alipay');
-  openLink.href = order.qrCode;
+  openLink.href = order.qr_code;
   qrcodeBox.innerHTML = '';
   if (window.QRCode) {
-    new QRCode(qrcodeBox, { text: order.qrCode, width: 220, height: 220, colorDark: '#11182b', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    new QRCode(qrcodeBox, { text: order.qr_code, width: 220, height: 220, colorDark: '#11182b', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
   } else {
     const link = document.createElement('a');
-    link.href = order.qrCode;
+    link.href = order.qr_code;
     link.textContent = '打开支付宝付款链接';
     link.target = '_blank';
     link.rel = 'noopener';
     qrcodeBox.appendChild(link);
   }
-  expiresAt = Date.now() + (order.expiresIn || 900) * 1000;
+  expiresAt = Date.now() + (order.expires_in || 900) * 1000;
   updateCountdown();
   countdownTimer = setInterval(updateCountdown, 1000);
-  pollTimer = setInterval(checkPayment, 4000);
+  pollTimer = setInterval(checkPayment, 2000);
 }
 function updateCountdown() {
   const seconds = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
   countdown.textContent = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
   if (seconds === 0) {
-    clearTimers();
-    document.querySelector('.qr-live').innerHTML = '<i></i> 二维码已超时';
+    clearInterval(countdownTimer);
+    countdownTimer = null;
+    document.querySelector('.qr-live').textContent = '二维码已超时';
   }
 }
 async function checkPayment() {
   if (!currentOrder) return;
   try {
-    const response = await fetch('/api/alipay/status?out_trade_no=' + encodeURIComponent(currentOrder.orderNo), { cache: 'no-store' });
+    const response = await fetch('/api/pay/query?out_trade_no=' + encodeURIComponent(currentOrder.out_trade_no), { cache: 'no-store' });
     const result = await response.json();
-    if (response.ok && result.paid === true) showSuccess(result);
+    if (response.ok && result.paid === true) {
+      clearTimers();
+      window.location.assign('/pay-result.html?out_trade_no=' + encodeURIComponent(currentOrder.out_trade_no));
+    }
   } catch (_) {
     // Keep polling; transient network errors do not imply payment failure.
   }
@@ -119,16 +123,16 @@ function showSuccess(result) {
   qrPanel.hidden = true;
   form.hidden = true;
   successPanel.hidden = false;
-  document.querySelector('#success-amount').textContent = '¥' + formatMoney(result.amount || currentOrder.amount);
-  document.querySelector('#success-order').textContent = '订单号：' + currentOrder.orderNo;
+  document.querySelector('#success-amount').textContent = '¥' + formatMoney(result.total_amount || currentOrder.total_amount);
+  document.querySelector('#success-order').textContent = '订单号：' + currentOrder.out_trade_no;
 }
 document.querySelector('#copy-order').addEventListener('click', async () => {
   if (!currentOrder) return;
   try {
-    await navigator.clipboard.writeText(currentOrder.orderNo);
+    await navigator.clipboard.writeText(currentOrder.out_trade_no);
     document.querySelector('#copy-order').textContent = '已复制';
   } catch (_) {
-    document.querySelector('#copy-order').textContent = currentOrder.orderNo;
+    document.querySelector('#copy-order').textContent = currentOrder.out_trade_no;
   }
 });
 document.querySelector('#new-payment').addEventListener('click', () => {
